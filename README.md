@@ -1,4 +1,3 @@
-[README (1).md](https://github.com/user-attachments/files/30321650/README.1.md)
 
 # Painel Hospitalar — Analytics Dashboard
 
@@ -14,44 +13,6 @@ Este projeto simula um sistema de Business Intelligence hospitalar com 3 telas d
 - **Ocupação de Leitos**: mapa visual de leitos por ala, taxa de ocupação por unidade e tendência de ocupação nas últimas 12 semanas.
 - **Perfil Clínico**: principais diagnósticos, distribuição por faixa etária, distribuição por gênero e tabela de pacientes em estado crítico.
 
-## Demonstração
-
-Abra o arquivo `dashboard_hospitalar.html` diretamente no navegador. Não é necessário instalar nada nem rodar servidor — a única dependência externa é o Chart.js, carregado via CDN.
-
-## Tecnologias utilizadas
-
-- **HTML5** — estrutura do painel
-- **CSS3** — layout responsivo e tema escuro (dark mode)
-- **JavaScript (Vanilla)** — navegação entre telas e geração dos dados simulados
-- **Chart.js** — biblioteca de gráficos (linhas, barras, rosca, área polar)
-
-## Estrutura do repositório
-
-```
-painel-hospitalar/
-├── dashboard_hospitalar.html   → aplicação completa (self-contained)
-├── README.md                   → este arquivo
-└── assets/                     → capturas de tela (opcional)
-```
-
-## Como executar localmente
-
-```bash
-git clone https://github.com/seu-usuario/painel-hospitalar.git
-cd painel-hospitalar
-```
-
-Depois é só abrir o `dashboard_hospitalar.html` no navegador (duplo clique ou extensão de live server).
-
-## Capturas de tela
-
-*Adicione aqui prints das 3 telas antes de subir para o GitHub:*
-
-```
-![Visão Geral](assets/screenshot-visao-geral.png)
-![Ocupação de Leitos](assets/screenshot-ocupacao.png)
-![Perfil Clínico](assets/screenshot-perfil-clinico.png)
-```
 
 ## Destaques técnicos
 
