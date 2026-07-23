@@ -1,6 +1,6 @@
 # Visão Geral
 
-![Visão Geral](<img width="1863" height="932" alt="Image" src="https://github.com/user-attachments/assets/52eecd77-c181-4503-bd2c-2ffee90a18b3" />)
+![Visão Geral](https://github.com/user-attachments/assets/52eecd77-c181-4503-bd2c-2ffee90a18b3)
 
 Primeira tela do painel. Reúne os principais indicadores do hospital em um único lugar, dando uma leitura rápida do "dia a dia" da operação.
 
