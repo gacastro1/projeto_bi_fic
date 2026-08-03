@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Acionamentos — Núcleos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #F5F6F8;
+    --panel: #FFFFFF;
+    --ink: #1B222C;
+    --muted: #667085;
+    --line: #E3E6EB;
+    --teal: #0E7C7B;
+    --teal-soft: #E3F4F3;
+    --amber: #C2410C;
+    --amber-soft: #FCEAE0;
+    --blue: #2954A6;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px;}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+  .brand-eyebrow{font-family:'IBM Plex Mono', monospace;font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:0 0 4px;}
+  h1{font-family:'Space Grotesk', sans-serif;font-size:26px;margin:0;font-weight:700;letter-spacing:-.01em;}
+  .subtitle{color:var(--muted);font-size:13.5px;margin-top:4px;}
+
+  /* Triage gauge — signature element */
+  .gauge-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;}
+  .gauge-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .gauge-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+  .gauge-track{position:relative;height:26px;border-radius:6px;overflow:hidden;background:var(--line);display:flex;}
+  .gauge-seg{height:100%;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:#fff;transition:width .4s ease;white-space:nowrap;overflow:hidden;}
+  .seg-necessario{background:var(--teal);}
+  .seg-nao{background:var(--amber);}
+  .gauge-legend{display:flex;gap:18px;margin-top:8px;font-size:12px;color:var(--muted);}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;}
+  .stat .num{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;}
+  .stat .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;}
+  @media (max-width:860px){.grid{grid-template-columns:1fr;} .stats{grid-template-columns:repeat(2,1fr);}}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .panel h2{font-family:'Space Grotesk',sans-serif;font-size:16px;margin:0 0 16px;}
+
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:500;}
+  label:first-of-type{margin-top:0;}
+  input[type=text], input[type=date], input[type=time], input[type=number], select, textarea{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font-family:'Inter',sans-serif;font-size:13.5px;background:#FBFBFC;color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:54px;}
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--teal);outline-offset:1px;background:#fff;}
+
+  .toggle-row{display:flex;gap:8px;margin-top:5px;}
+  .toggle-btn{flex:1;padding:9px 0;border:1px solid var(--line);border-radius:7px;background:#FBFBFC;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s ease;}
+  .toggle-btn:hover{border-color:var(--ink);color:var(--ink);}
+  .toggle-btn.active-sim{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);}
+  .toggle-btn.active-sim:hover{color:var(--teal);}
+  .toggle-btn.active-nao{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);}
+  .toggle-btn.active-nao:hover{color:var(--amber);}
+
+  .btn-primary{margin-top:18px;width:100%;padding:12px 0;background:var(--ink);color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s ease,transform .1s ease;}
+  .btn-primary:hover{background:#000;}
+  .btn-primary:active{transform:scale(.98);}
+  .btn-secondary{padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;}
+  .btn-secondary:hover{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .btn-secondary:active{transform:scale(.97);}
+
+  .table-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;}
+  .filters select{width:auto;padding:7px 8px;font-size:12.5px;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  thead th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 8px;}
+  tbody td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:hover{background:#FAFBFC;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-sim{background:var(--teal-soft);color:var(--teal);}
+  .badge-nao{background:var(--amber-soft);color:var(--amber);}
+  .ticket{font-family:'IBM Plex Mono',monospace;color:var(--blue);}
+  .del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;transition:all .15s ease;}
+  .del-btn:hover{color:#fff;background:var(--amber);}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:13px;}
+  .table-scroll{overflow-x:auto;}
+  footer{margin-top:18px;color:var(--muted);font-size:11.5px;text-align:center;}
+  footer p:last-child{font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;color:#8A93A2;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="brand-eyebrow">Registro de Acionamentos</p>
+      <h1>Núcleos → Nosso Setor</h1>
+      <p class="subtitle">Controle de chamados recebidos e se a atuação era realmente necessária</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-secondary" id="refreshBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Atualizar
+      </button>
+      <button class="btn-secondary" id="exportBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar CSV
+      </button>
+    </div>
+  </header>
+
+  <div class="gauge-card">
+    <div class="gauge-top">
+      <span class="gauge-label">Taxa de efetividade dos acionamentos</span>
+      <span class="gauge-label" id="gaugeCount">0 registros</span>
+    </div>
+    <div class="gauge-track">
+      <div class="gauge-seg seg-necessario" id="segSim" style="width:50%">0%</div>
+      <div class="gauge-seg seg-nao" id="segNao" style="width:50%">0%</div>
+    </div>
+    <div class="gauge-legend">
+      <span><span class="dot" style="background:var(--teal)"></span>Necessário</span>
+      <span><span class="dot" style="background:var(--amber)"></span>Não necessário (deveria ir a outro setor)</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Total de acionamentos</div></div>
+    <div class="stat"><div class="num" id="statChamados">0</div><div class="lbl">Chamados abertos por nós</div></div>
+    <div class="stat"><div class="num" id="statTempo">0</div><div class="lbl">Minutos gastos no total</div></div>
+    <div class="stat"><div class="num" id="statMotivo">—</div><div class="lbl">Motivo mais frequente</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Novo acionamento</h2>
+      <form id="form">
+        <label>Data</label>
+        <input type="date" id="f_data" required>
+
+        <label>Hora</label>
+        <input type="time" id="f_hora">
+
+        <label>Solicitante (nome)</label>
+        <input type="text" id="f_solicitante" placeholder="Nome de quem acionou">
+
+        <label>Motivo do acionamento</label>
+        <select id="f_motivo">
+          <option>Treinamento</option>
+          <option>Dúvida de Sistema</option>
+          <option>Troca de Senha</option>
+          <option>Problema Técnico Real</option>
+          <option>Acesso/Permissão</option>
+          <option>Outro</option>
+        </select>
+
+        <label>Descrição breve</label>
+        <textarea id="f_descricao" placeholder="O que foi solicitado"></textarea>
+
+        <label>Acionamento era necessário?</label>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn" data-val="Sim" id="btnSim">Sim</button>
+          <button type="button" class="toggle-btn" data-val="Não" id="btnNao">Não</button>
+        </div>
+
+        <label>Categoria correta (se "Não")</label>
+        <select id="f_categoria">
+          <option>Não se aplica</option>
+          <option>Help Desk</option>
+          <option>Treinamento/RH</option>
+          <option>Outro Setor</option>
+        </select>
+
+        <label>Chamado aberto por nós?</label>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn" data-val="Sim" id="btnChamSim">Sim</button>
+          <button type="button" class="toggle-btn" data-val="Não" id="btnChamNao">Não</button>
+        </div>
+
+        <label>Nº do chamado</label>
+        <input type="text" id="f_numchamado" placeholder="Ex: INC0012345">
+
+        <label>Responsável (nosso setor)</label>
+        <input type="text" id="f_responsavel" placeholder="Quem atendeu">
+
+        <label>Tempo gasto (min)</label>
+        <input type="number" id="f_tempo" min="0" placeholder="0">
+
+        <label>Observações</label>
+        <textarea id="f_obs" placeholder="Notas adicionais"></textarea>
+
+        <button type="submit" class="btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Registrar acionamento
+        </button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="table-toolbar">
+        <h2 style="margin:0;">Histórico</h2>
+        <div class="filters">
+          <select id="filterNecessario">
+            <option value="">Todos</option>
+            <option value="Sim">Necessário</option>
+            <option value="Não">Não necessário</option>
+          </select>
+          <select id="filterMotivo">
+            <option value="">Todos os motivos</option>
+            <option>Treinamento</option>
+            <option>Dúvida de Sistema</option>
+            <option>Troca de Senha</option>
+            <option>Problema Técnico Real</option>
+            <option>Acesso/Permissão</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Solicitante</th>
+              <th>Motivo</th>
+              <th>Necessário?</th>
+              <th>Categoria</th>
+              <th>Chamado</th>
+              <th>Resp.</th>
+              <th>Min</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div class="empty" id="emptyMsg">Nenhum acionamento registrado ainda.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p style="margin:0 0 4px;">Os dados ficam salvos neste navegador / conta, de forma privada, entre suas sessões.</p>
+    <p style="margin:0;">Criado por Gabriel Aquino de Castro — Informática Clínica</p>
+  </footer>
+</div>
+
+<script>
+let registros = [];
+let necessarioSelecionado = null;
+let chamadoSelecionado = null;
+
+// URL do seu Web App (Google Apps Script) publicado sobre a planilha
+const API_URL = 'https://script.google.com/macros/s/AKfycbziVFBvsW7GLEzqJRMqb9Im8VG4VsrK9mm5FT-ah1qKBjk2DxkxcvQs01pNO619N44QVw/exec';
+
+function formatarData(v){
+  if(!v) return '';
+  const s = String(v);
+  // vem como "2026-07-31T07:00:00.000Z" -> pega só a data (primeiros 10 chars) e inverte pra DD/MM/AAAA
+  const soData = s.slice(0,10);
+  const partes = soData.split('-');
+  if(partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  return s;
+}
+
+function formatarHora(v){
+  if(!v) return '';
+  const s = String(v);
+  // vem como "1899-12-30T20:00:00.000Z" (ou similar) -> pega só HH:MM
+  const match = s.match(/T(\d{2}):(\d{2})/);
+  if(match) return `${match[1]}:${match[2]}`;
+  return s;
+}
+
+async function carregar(){
+  document.getElementById('f_data').valueAsDate = new Date();
+  render(); // renderiza vazio/loading enquanto busca
+  try{
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    const bruto = Array.isArray(data) ? data : [];
+    // a planilha devolve as colunas com a grafia do cabeçalho (Data, Necessario, ChamadoAberto...)
+    // aqui traduzimos pra grafia que o painel espera (data, necessario, chamadoAberto...)
+    registros = bruto.map(r => ({
+      id: r.Id ?? r.id,
+      data: formatarData(r.Data ?? r.data),
+      hora: formatarHora(r.Hora ?? r.hora),
+      solicitante: r.Solicitante ?? r.solicitante,
+      motivo: r.Motivo ?? r.motivo,
+      descricao: r.Descricao ?? r.descricao,
+      necessario: r.Necessario ?? r.necessario,
+      categoria: r.Categoria ?? r.categoria,
+      chamadoAberto: r.ChamadoAberto ?? r.chamadoAberto,
+      numChamado: r.NumChamado ?? r.numChamado,
+      responsavel: r.Responsavel ?? r.responsavel,
+      tempo: Number(r.Tempo ?? r.tempo) || 0,
+      obs: r.Obs ?? r.obs
+    }));
+    // mais recentes primeiro
+    registros.reverse();
+  }catch(e){
+    console.error('Erro ao carregar', e);
+    alert('Não foi possível carregar os dados da planilha. Verifique sua conexão com a internet.');
+    registros = [];
+  }
+  render();
+}
+
+async function enviarRegistro(registro){
+  await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(registro)
+  });
+}
+
+async function excluirRemoto(id){
+  await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'excluir', id })
+  });
+}
+
+function setToggle(pair, chosen){
+  pair.forEach(btn => {
+    btn.classList.remove('active-sim','active-nao');
+  });
+  const target = pair.find(b => b.dataset.val === chosen);
+  if(target){
+    target.classList.add(chosen === 'Sim' ? 'active-sim' : 'active-nao');
+  }
+}
+
+const btnSim = document.getElementById('btnSim');
+const btnNao = document.getElementById('btnNao');
+[btnSim, btnNao].forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    necessarioSelecionado = btn.dataset.val;
+    setToggle([btnSim,btnNao], necessarioSelecionado);
+  });
+});
+
+const btnChamSim = document.getElementById('btnChamSim');
+const btnChamNao = document.getElementById('btnChamNao');
+[btnChamSim, btnChamNao].forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    chamadoSelecionado = btn.dataset.val;
+    setToggle([btnChamSim,btnChamNao], chamadoSelecionado);
+  });
+});
+
+document.getElementById('form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  if(!necessarioSelecionado){
+    alert('Selecione se o acionamento era necessário.');
+    return;
+  }
+  const novo = {
+    id: Date.now(),
+    data: document.getElementById('f_data').value,
+    hora: document.getElementById('f_hora').value,
+    solicitante: document.getElementById('f_solicitante').value,
+    motivo: document.getElementById('f_motivo').value,
+    descricao: document.getElementById('f_descricao').value,
+    necessario: necessarioSelecionado,
+    categoria: document.getElementById('f_categoria').value,
+    chamadoAberto: chamadoSelecionado || 'Não',
+    numChamado: document.getElementById('f_numchamado').value,
+    responsavel: document.getElementById('f_responsavel').value,
+    tempo: Number(document.getElementById('f_tempo').value) || 0,
+    obs: document.getElementById('f_obs').value
+  };
+  const submitBtn = e.target.querySelector('button[type=submit]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Salvando...';
+  try{
+    await enviarRegistro(novo);
+    registros.unshift(novo);
+  }catch(err){
+    console.error('Erro ao salvar', err);
+    alert('Não foi possível salvar na planilha. Verifique sua conexão com a internet e tente novamente.');
+  }
+  submitBtn.disabled = false;
+  submitBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Registrar acionamento';
+  e.target.reset();
+  document.getElementById('f_data').valueAsDate = new Date();
+  necessarioSelecionado = null;
+  chamadoSelecionado = null;
+  setToggle([btnSim,btnNao], null);
+  setToggle([btnChamSim,btnChamNao], null);
+  render();
+});
+
+async function excluir(id){
+  if(!confirm('Excluir este registro definitivamente?')) return;
+  const anterior = registros;
+  registros = registros.filter(r => r.id !== id);
+  render();
+  try{
+    await excluirRemoto(id);
+  }catch(err){
+    console.error('Erro ao excluir', err);
+    alert('Não foi possível excluir na planilha. A lista será recarregada.');
+    await carregar();
+  }
+}
+
+document.getElementById('filterNecessario').addEventListener('change', render);
+document.getElementById('filterMotivo').addEventListener('change', render);
+
+function render(){
+  const fNec = document.getElementById('filterNecessario').value;
+  const fMot = document.getElementById('filterMotivo').value;
+  const filtrados = registros.filter(r =>
+    (!fNec || r.necessario === fNec) && (!fMot || r.motivo === fMot)
+  );
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  document.getElementById('emptyMsg').style.display = filtrados.length ? 'none' : 'block';
+
+  filtrados.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.data || ''}${r.hora ? ' '+r.hora : ''}</td>
+      <td>${escapeHtml(r.solicitante)||'—'}</td>
+      <td>${escapeHtml(r.motivo)}</td>
+      <td><span class="badge ${r.necessario==='Sim'?'badge-sim':'badge-nao'}">${r.necessario}</span></td>
+      <td>${escapeHtml(r.categoria)||'—'}</td>
+      <td class="ticket">${escapeHtml(r.numChamado)||'—'}</td>
+      <td>${escapeHtml(r.responsavel)||'—'}</td>
+      <td>${r.tempo||0}</td>
+      <td><button class="del-btn" title="Excluir" onclick="excluir(${r.id})">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // stats (sempre sobre o total, não sobre o filtro)
+  const total = registros.length;
+  const sim = registros.filter(r=>r.necessario==='Sim').length;
+  const nao = registros.filter(r=>r.necessario==='Não').length;
+  const chamados = registros.filter(r=>r.chamadoAberto==='Sim').length;
+  const tempoTotal = registros.reduce((a,r)=>a+(r.tempo||0),0);
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statChamados').textContent = chamados;
+  document.getElementById('statTempo').textContent = tempoTotal;
+
+  const contagemMotivo = {};
+  registros.forEach(r=>{ contagemMotivo[r.motivo] = (contagemMotivo[r.motivo]||0)+1; });
+  let motivoTop = '—';
+  let max = 0;
+  Object.entries(contagemMotivo).forEach(([k,v])=>{ if(v>max){max=v;motivoTop=k;} });
+  document.getElementById('statMotivo').textContent = total ? motivoTop : '—';
+
+  const pctSim = total ? Math.round((sim/total)*100) : 50;
+  const pctNao = total ? 100 - pctSim : 50;
+  document.getElementById('segSim').style.width = pctSim + '%';
+  document.getElementById('segNao').style.width = pctNao + '%';
+  document.getElementById('segSim').textContent = total ? pctSim + '%' : '';
+  document.getElementById('segNao').textContent = total ? pctNao + '%' : '';
+  document.getElementById('gaugeCount').textContent = total + (total===1 ? ' registro' : ' registros');
+}
+
+function escapeHtml(str){
+  if(str === null || str === undefined || str === '') return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  if(!registros.length){ alert('Não há registros para exportar.'); return; }
+  const headers = ['Data','Hora','Solicitante','Motivo','Descrição','Necessário','Categoria','Chamado Aberto','Nº Chamado','Responsável','Tempo (min)','Observações'];
+  const linhas = registros.map(r => [
+    r.data, r.hora, r.solicitante, r.motivo, r.descricao, r.necessario, r.categoria, r.chamadoAberto, r.numChamado, r.responsavel, r.tempo, r.obs
+  ].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','), ...linhas].join('\n');
+  const blob = new Blob(["\uFEFF"+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'acionamentos_nucleos.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('refreshBtn').addEventListener('click', carregar);
+
+carregar();
+</script>
+</body>
+</html>
